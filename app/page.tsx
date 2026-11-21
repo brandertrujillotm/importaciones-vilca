@@ -1,280 +1,450 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Phone, MapPin, ShieldCheck, MessageCircle, ChevronRight, Lock, Video } from 'lucide-react';
+import {
+  ShieldCheck,
+  MessageCircle,
+  ChevronRight,
+  Truck,
+  Store,
+  Wrench,
+  Layers,
+  CheckCircle2,
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { products } from '@/lib/products';
+import ProductCard from '@/components/ProductCard';
+import ProductModal from '@/components/ProductModal';
+import { products, type Product } from '@/lib/products';
+import { PRIMARY_PHONE, getWhatsAppUrl } from '@/lib/contact';
+
+// 8 productos variados de lib/products.ts cubriendo las 4 marcas y líneas principales
+const FEATURED_PRODUCT_IDS = [1, 2, 3, 4, 6, 12, 20, 37];
+
+const CATEGORY_CARDS = [
+  {
+    title: 'Videoporteros Casa',
+    subtitle: 'Kits con monitor 4.3" y 7", grabación SD y WiFi',
+    category: 'Linea Casa-Video',
+    image: 'https://i.postimg.cc/0y6kMyt4/PE-7853.jpg',
+  },
+  {
+    title: 'Intercomunicadores Casa',
+    subtitle: 'Porteros de aluminio y audio nítido residencial',
+    category: 'Linea Casa-Audio',
+    image: 'https://i.postimg.cc/W41zMmnz/Imagen-para-presentacion-product-202605061930.jpg',
+  },
+  {
+    title: 'Edificios · Audio',
+    subtitle: 'Porteros múltiples, centrales y citófonos de dpto.',
+    category: 'Linea Edificio-Audio',
+    image: 'https://i.postimg.cc/T1Fgs7kG/Imagen-para-presentacion-product-202605061947.jpg',
+  },
+  {
+    title: 'Edificios · Video',
+    subtitle: 'Centrales digitales y porteros con cámara a color',
+    category: 'Linea Edificio-Video',
+    image: 'https://i.postimg.cc/prY90MkY/Mejora-presentacion-producto-202604011559.jpg',
+  },
+  {
+    title: 'Cercos Eléctricos',
+    subtitle: 'Electrificadores de alto voltaje y controles RF',
+    category: 'Cercos',
+    image: 'https://i.postimg.cc/cHc0ygHt/MAX1-R1.jpg',
+  },
+  {
+    title: 'Alarmas Comunitarias',
+    subtitle: 'Paneles 4G, perifoneo vecinal y pulsadores',
+    category: 'Alarmas',
+    image: 'https://i.postimg.cc/J0680fjB/G4G.jpg',
+  },
+  {
+    title: 'Conserjería y Hotelería',
+    subtitle: 'Monitores táctiles y centrales para recepción',
+    category: 'Conserjería',
+    image: 'https://i.postimg.cc/tgW9kmG6/KCV-464.jpg',
+  },
+  {
+    title: 'Cerraduras y Accesorios',
+    subtitle: 'Cerraduras eléctricas reversibles y fuentes 12V',
+    category: 'Accesorios',
+    image: 'https://i.postimg.cc/x8SmTWSV/Imagen-para-presentacion-product-202605070852.jpg',
+  },
+];
+
+const BRAND_SHOWCASE = [
+  {
+    name: 'BELCOM',
+    tagline: 'Videoporteros, intercomunicadores y accesorios',
+  },
+  {
+    name: 'KOCOM',
+    tagline: 'Sistemas digitales para edificios, hoteles y conserjería',
+  },
+  {
+    name: 'HAGROY',
+    tagline: 'Electrificadores de alta potencia y alarmas 4G',
+  },
+  {
+    name: 'LINSEG',
+    tagline: 'Cercos eléctricos perimetrales y paneles vecinales',
+  },
+];
+
+const TRUST_BLOCKS = [
+  {
+    icon: Truck,
+    title: 'Envíos a todo el Perú',
+    description: 'Despachos el mismo día en Lima y envíos seguros por agencia a provincias.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Productos con Garantía',
+    description: 'Equipos originales de fábrica con respaldo directo de Importaciones Vilca.',
+  },
+  {
+    icon: Store,
+    title: 'Recojo en 2 Tiendas',
+    description: '2 locales en Cercado de Lima: C.C. El Progreso II y C.C. Nicolini.',
+    href: '/ubicacion',
+    linkLabel: 'Ver ubicaciones y mapas',
+  },
+  {
+    icon: Wrench,
+    title: 'Soporte para Instaladores',
+    description: 'Asesoría técnica en compatibilidad y precios especiales para proyectos.',
+  },
+];
 
 export default function LandingPage() {
-  const whatsappNumber = '51930633732';
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const getWhatsAppLink = (productName: string, productPrice: string) => {
-    const message = `Hola, deseo información del ${productName} que vi en su web por ${productPrice}`;
-    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-  };
+  const featuredProducts = useMemo(() => {
+    const byId = new Map(products.map((p) => [p.id, p]));
+    return FEATURED_PRODUCT_IDS.map((id) => byId.get(id)).filter(
+      (p): p is Product => Boolean(p)
+    );
+  }, []);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const product of products) {
+      counts[product.category] = (counts[product.category] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const brandCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const product of products) {
+      counts[product.brand] = (counts[product.brand] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col">
       <Header />
 
-      {/* Hero Section */}
-      <section id="inicio" className="relative bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 overflow-hidden">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-600/20 border border-orange-500/30 text-orange-400 font-medium text-sm mb-6 animate-fade-in-up">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Importadores Directos</span>
+      <main className="flex-grow">
+        {/* 1. Hero Principal Corporativo */}
+        <section
+          id="inicio"
+          className="relative bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white overflow-hidden border-b border-slate-800"
+        >
+          <div
+            className="absolute inset-0 opacity-[0.07] pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-600/15 border border-orange-500/40 text-orange-400 font-semibold text-xs uppercase tracking-wider mb-5">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Importadores Directos · Mayorista y Minorista</span>
+                </div>
+
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] mb-5">
+                  Intercomunicadores, Videoporteros, Cercos Eléctricos y{' '}
+                  <span className="text-orange-500">Alarmas</span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-2xl">
+                  Abastecemos proyectos residenciales, edificios, constructoras e instaladores en todo el Perú con stock permanente de{' '}
+                  <strong className="text-white">BELCOM, KOCOM, HAGROY y LINSEG</strong>.
+                </p>
+
+                <div className="flex flex-col sm:flex-row gap-3.5">
+                  <Link
+                    href="/catalogo"
+                    className="inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-7 py-3.5 rounded-xl font-bold text-base transition-all shadow-lg shadow-orange-600/25"
+                  >
+                    Ver Catálogo Completo
+                    <ChevronRight className="w-5 h-5" />
+                  </Link>
+                  <a
+                    href={getWhatsAppUrl(
+                      PRIMARY_PHONE.waNumber,
+                      'Hola Importaciones Vilca S.A.C., deseo asesoría para cotizar equipos de seguridad electrónica.'
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/20 px-6 py-3.5 rounded-xl font-bold text-base transition-colors"
+                  >
+                    <MessageCircle className="w-5 h-5 text-[#25D366]" />
+                    Cotizar por WhatsApp
+                  </a>
+                </div>
+              </div>
+
+              {/* Panel técnico lateral */}
+              <div className="lg:col-span-5">
+                <div className="bg-white/5 backdrop-blur-sm border border-white/15 rounded-2xl p-6 sm:p-7 space-y-5">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-orange-400">
+                        Catálogo Técnico en Línea
+                      </p>
+                      <h2 className="text-lg font-bold text-white mt-0.5">
+                        Arma tu cotización en minutos
+                      </h2>
+                    </div>
+                    <div className="w-11 h-11 rounded-xl bg-orange-600/20 border border-orange-500/30 flex items-center justify-center text-orange-400">
+                      <Layers className="w-5 h-5" />
+                    </div>
+                  </div>
+
+                  <ul className="space-y-3 text-sm text-slate-200">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+                      <span>
+                        <strong className="text-white">{products.length} equipos disponibles</strong>{' '}
+                        con ficha técnica detallada.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+                      <span>
+                        Precios referenciales claros y atención preferencial para instaladores.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+                      <span>
+                        2 tiendas físicas en Cercado de Lima (C.C. El Progreso II y C.C. Nicolini) y envíos a provincia.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight mb-6 animate-fade-in-up">
-              Seguridad y Tecnología al <span className="text-orange-500">Mejor Precio</span>
-            </h1>
-            <p className="text-lg md:text-xl text-slate-300 mb-8 leading-relaxed animate-fade-in-up-delay-1">
-              Somos importadores directos de las mejores marcas en seguridad electrónica: <strong className="text-white">BELCOM, KOCOM, COMMAX y EFRMAX</strong>. Calidad garantizada para tu hogar o negocio.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up-delay-2">
-              <a 
-                href="#catalogo-mvp" 
-                className="inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition-all shadow-lg shadow-orange-600/30 animate-pulse-soft"
+          </div>
+        </section>
+
+        {/* 2. Grilla de Categorías / Líneas */}
+        <section id="lineas-de-negocio" className="py-16 bg-white border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-widest text-orange-600 mb-1.5">
+                  Líneas de Productos
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-blue-950 tracking-tight">
+                  Explora por Categoría
+                </h2>
+              </div>
+              <Link
+                href="/catalogo"
+                className="inline-flex items-center gap-1 text-sm font-bold text-orange-600 hover:text-orange-700 transition-colors"
               >
-                VER CATÁLOGO COMPLETO
+                Ver todas las líneas
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {CATEGORY_CARDS.map((card) => {
+                const count = categoryCounts[card.category] ?? 0;
+                return (
+                  <Link
+                    key={card.category}
+                    href={`/catalogo?category=${encodeURIComponent(card.category)}`}
+                    className="group bg-slate-50 hover:bg-white border border-slate-200 hover:border-orange-500/60 rounded-xl p-4 flex items-center gap-4 transition-all duration-200 hover:shadow-md"
+                  >
+                    <div className="relative w-18 h-18 rounded-lg bg-white border border-slate-200 shrink-0 overflow-hidden p-1.5">
+                      <Image
+                        src={card.image}
+                        alt={card.title}
+                        fill
+                        sizes="72px"
+                        className="object-contain p-1 transition-transform duration-300 group-hover:scale-110"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-extrabold text-blue-950 group-hover:text-orange-600 transition-colors leading-snug">
+                        {card.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">
+                        {card.subtitle}
+                      </p>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-900 mt-2">
+                        {count} {count === 1 ? 'equipo' : 'equipos'}
+                        <ChevronRight className="w-3.5 h-3.5 text-orange-600 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Productos Destacados (8 equipos variados) */}
+        <section className="py-16 bg-slate-50 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-widest text-orange-600 mb-1.5">
+                  Selección Destacada
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-blue-950 tracking-tight">
+                  Equipos más solicitados
+                </h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  Añade directamente a tu lista de cotización o revisa su ficha técnica.
+                </p>
+              </div>
+              <Link
+                href="/catalogo"
+                className="inline-flex items-center justify-center gap-2 bg-blue-950 hover:bg-blue-900 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-colors shrink-0 self-start sm:self-auto"
+              >
+                Ver todo el catálogo ({products.length})
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {featuredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onViewDetails={setSelectedProduct}
+                />
+              ))}
+            </div>
+
+            <div className="mt-10 text-center">
+              <Link
+                href="/catalogo"
+                className="inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md hover:shadow-lg"
+              >
+                Ver todo el catálogo
                 <ChevronRight className="w-5 h-5" />
-              </a>
-              <a 
-                href="#ubicacion" 
-                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-8 py-4 rounded-lg font-bold text-lg transition-all backdrop-blur-sm"
-              >
-                Visítanos
-                <MapPin className="w-5 h-5" />
-              </a>
+              </Link>
             </div>
           </div>
-        </div>
-        
-        {/* Brand Bar replaced by Carousel below */}
-      </section>
+        </section>
 
-      {/* Brand Carousel Section */}
-      <section className="py-8 bg-white border-b border-slate-200 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
-          <p className="text-center text-sm font-bold text-slate-400 uppercase tracking-widest">Marcas que confían en nosotros</p>
-        </div>
-        <div className="bg-white overflow-hidden whitespace-nowrap py-4 relative">
-          <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-white to-transparent z-10"></div>
-          <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white to-transparent z-10"></div>
-          <div className="inline-block animate-marquee-slow">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <span key={i} className="inline-flex items-center">
-                {['BELCOM', 'KOCOM', 'COMMAX', 'EFRMAX', 'HAGROY', 'LINSEG'].map((brand) => (
-                  <span key={brand} className="text-slate-300 font-black text-3xl md:text-4xl tracking-widest mx-8 md:mx-16 hover:text-slate-400 transition-colors cursor-default">
-                    {brand}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Líneas de Negocio Section (Portadas Estáticas) */}
-      <section id="lineas-de-negocio" className="py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Explora Nuestras Líneas de Negocio</h2>
-            <div className="w-24 h-1.5 bg-orange-600 mx-auto rounded-full mb-6"></div>
-            <p className="text-lg text-slate-600">
-              Soluciones integrales de seguridad electrónica para cada necesidad.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Card 1: Videoporteros */}
-            <Link href="/catalogo" className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-96 flex flex-col justify-end hover:-translate-y-2 animate-fade-in-up">
-              <Image 
-                src="https://i.postimg.cc/zfZSR9GP/lucid-origin-a-Cinematic-high-end.jpg" 
-                alt="Videoporteros e Intercomunicadores" 
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent group-hover:via-slate-900/50 transition-colors duration-500"></div>
-              <div className="relative p-6 sm:p-8 z-10 flex flex-col justify-end h-full">
-                <h3 className="text-2xl font-bold text-white mb-2 drop-shadow-md">Videoporteros e Intercomunicadores</h3>
-                <p className="text-slate-300 mb-6 line-clamp-2">Controla el acceso a tu propiedad con la mejor tecnología visual y de audio.</p>
-                <div className="mt-auto">
-                  <span className="inline-flex items-center justify-center bg-slate-900 text-white font-bold py-3.5 px-6 rounded-xl transition-all border border-orange-500 hover:shadow-[0_0_15px_rgba(249,115,22,0.5)] w-full sm:w-max">
-                    VER CATÁLOGO COMPLETO <ChevronRight className="w-5 h-5 ml-1" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-
-            {/* Card 2: Cercos Eléctricos */}
-            <Link href="/catalogo" className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-96 flex flex-col justify-end hover:-translate-y-2 animate-fade-in-up-delay-1">
-              <Image 
-                src="https://i.postimg.cc/VkcFVdxm/lucid-origin-a-Dramatically-lit-n.jpg" 
-                alt="Cercos Eléctricos" 
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent group-hover:via-slate-900/50 transition-colors duration-500"></div>
-              <div className="relative p-6 sm:p-8 z-10 flex flex-col justify-end h-full">
-                <h3 className="text-2xl font-bold text-white mb-2 drop-shadow-md">Cercos Eléctricos</h3>
-                <p className="text-slate-300 mb-6 line-clamp-2">Protección perimetral disuasiva y efectiva para hogares y empresas.</p>
-                <div className="mt-auto">
-                  <span className="inline-flex items-center justify-center bg-slate-900 text-white font-bold py-3.5 px-6 rounded-xl transition-all border border-orange-500 hover:shadow-[0_0_15px_rgba(249,115,22,0.5)] w-full sm:w-max">
-                    VER CATÁLOGO COMPLETO <ChevronRight className="w-5 h-5 ml-1" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-
-            {/* Card 3: Alarmas Comunitarias */}
-            <Link href="/catalogo" className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-96 flex flex-col justify-end hover:-translate-y-2 animate-fade-in-up-delay-2">
-              <Image 
-                src="https://i.postimg.cc/RC7hThLW/lucid-origin-a-Cinematic-stylized.jpg" 
-                alt="Alarmas Comunitarias" 
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent group-hover:via-slate-900/50 transition-colors duration-500"></div>
-              <div className="relative p-6 sm:p-8 z-10 flex flex-col justify-end h-full">
-                <h3 className="text-2xl font-bold text-white mb-2 drop-shadow-md">Alarmas Comunitarias</h3>
-                <p className="text-slate-300 mb-6 line-clamp-2">Sistemas de alerta vecinal para mantener tu comunidad segura y conectada.</p>
-                <div className="mt-auto">
-                  <span className="inline-flex items-center justify-center bg-slate-900 text-white font-bold py-3.5 px-6 rounded-xl transition-all border border-orange-500 hover:shadow-[0_0_15px_rgba(249,115,22,0.5)] w-full sm:w-max">
-                    VER CATÁLOGO COMPLETO <ChevronRight className="w-5 h-5 ml-1" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-
-      {/* Features Section */}
-      <section className="py-16 bg-white border-y border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            {/* Card 1 */}
-            <div className="group p-8 rounded-2xl bg-white transition-all duration-300 ease-in-out hover:-translate-y-2 hover:scale-105 hover:shadow-2xl border border-transparent hover:border-slate-100 cursor-default">
-              <div className="w-16 h-16 bg-orange-50 group-hover:bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 text-orange-600 group-hover:text-orange-700 transition-colors duration-300 animate-float">
-                <ShieldCheck className="w-8 h-8" />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Garantía Asegurada</h3>
-              <p className="text-slate-600">Todos nuestros productos cuentan con garantía directa de fábrica.</p>
-            </div>
-            {/* Card 2 */}
-            <div className="group p-8 rounded-2xl bg-white transition-all duration-300 ease-in-out hover:-translate-y-2 hover:scale-105 hover:shadow-2xl border border-transparent hover:border-slate-100 cursor-default">
-              <div className="w-16 h-16 bg-amber-50 group-hover:bg-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-6 text-amber-500 group-hover:text-amber-600 transition-colors duration-300 animate-float-delayed-1">
-                <Lock className="w-8 h-8" />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Seguridad Total</h3>
-              <p className="text-slate-600">Equipos de alta tecnología para proteger lo que más te importa.</p>
-            </div>
-            {/* Card 3 */}
-            <div className="group p-8 rounded-2xl bg-white transition-all duration-300 ease-in-out hover:-translate-y-2 hover:scale-105 hover:shadow-2xl border border-transparent hover:border-slate-100 cursor-default">
-              <div className="w-16 h-16 bg-slate-50 group-hover:bg-slate-200 rounded-2xl flex items-center justify-center mx-auto mb-6 text-slate-900 group-hover:text-black transition-colors duration-300 animate-float-delayed-2">
-                <Video className="w-8 h-8" />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Asesoría Técnica</h3>
-              <p className="text-slate-600">Te ayudamos a elegir el equipo ideal para tus necesidades.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Location / Contact Section */}
-      <section id="ubicacion" className="py-20 bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Visita Nuestra Tienda</h2>
-              <p className="text-slate-300 text-lg mb-8">
-                Encuentra la mejor atención y todos nuestros productos en exhibición. Te esperamos en el centro tecnológico de Lima.
+        {/* 4. Barra de Marcas */}
+        <section className="py-14 bg-white border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-orange-600 mb-1.5">
+                Distribuidores Autorizados
               </p>
-              
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="bg-orange-600/20 p-3 rounded-lg text-orange-500 mt-1">
-                    <MapPin className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="text-xl font-bold mb-1">Dirección</h4>
-                    <p className="text-slate-300 leading-relaxed">
-                      Av. Argentina 344, Tiendas K-13 y E-55<br />
-                      C.C. El PROGRESO II, Cercado de Lima<br />
-                      <span className="text-slate-400 text-sm italic">(Referencia: Polvos Azules - Electrónicos Paruro / Las Malvinas)</span>
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex items-start gap-4">
-                  <div className="bg-amber-500/20 p-3 rounded-lg text-amber-500 mt-1">
-                    <Phone className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="text-xl font-bold mb-1">Teléfono / WhatsApp</h4>
-                    <p className="text-slate-300 text-lg">
-                      (51) 930633732
-                    </p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-10 flex flex-col sm:flex-row gap-4">
-                <a 
-                  href={`https://wa.me/${whatsappNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-white text-slate-900 hover:bg-slate-100 px-6 py-3 rounded-lg font-bold transition-colors"
-                >
-                  <MessageCircle className="w-5 h-5 text-[#25D366]" />
-                  Escríbenos ahora
-                </a>
-                <a 
-                  href="https://www.google.com/maps/dir/?api=1&destination=Av.+Argentina+344,+Centro+Comercial+El+Progreso+II,+Lima"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white hover:bg-blue-500 px-6 py-3 rounded-lg font-bold transition-colors"
-                >
-                  <MapPin className="w-5 h-5" />
-                  Cómo llegar
-                </a>
-              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-blue-950 tracking-tight">
+                Compra por Marca
+              </h2>
             </div>
-            
-            <div className="relative h-[400px] rounded-2xl overflow-hidden shadow-2xl border border-slate-700 bg-slate-800">
-              <iframe 
-                src="https://maps.google.com/maps?q=Av.%20Argentina%20344,%20Lima,%20Centro%20Comercial%20El%20Progreso%20II&t=&z=17&ie=UTF8&iwloc=&output=embed" 
-                width="100%" 
-                height="100%" 
-                style={{ border: 0 }} 
-                allowFullScreen={true} 
-                loading="lazy" 
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Mapa de Ubicación de Importaciones Vilca S.A.C."
-                className="absolute inset-0"
-              ></iframe>
-              <div className="absolute bottom-4 left-4 right-4 bg-slate-900/80 backdrop-blur-md border border-slate-700 p-4 rounded-xl pointer-events-none">
-                <div className="flex items-center gap-3">
-                  <div className="bg-orange-600 p-2 rounded-full">
-                    <MapPin className="w-5 h-5 text-white" />
-                  </div>
-                  <p className="text-white font-medium text-sm">C.C. El PROGRESO II (Las Malvinas)</p>
-                </div>
-              </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {BRAND_SHOWCASE.map((brand) => {
+                const count = brandCounts[brand.name] ?? 0;
+                return (
+                  <Link
+                    key={brand.name}
+                    href={`/catalogo?brand=${encodeURIComponent(brand.name)}`}
+                    className="group bg-slate-50 hover:bg-blue-950 border border-slate-200 hover:border-blue-950 rounded-xl p-6 transition-all duration-200 hover:shadow-lg flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-2xl font-black tracking-wider text-blue-950 group-hover:text-white transition-colors">
+                          {brand.name}
+                        </span>
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white group-hover:bg-orange-600 text-blue-950 group-hover:text-white border border-slate-200 group-hover:border-orange-600 transition-colors">
+                          {count} prod.
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 group-hover:text-slate-300 leading-relaxed transition-colors">
+                        {brand.tagline}
+                      </p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-orange-600 group-hover:text-orange-400">
+                      Ver equipos {brand.name}
+                      <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* 5. Franja de Confianza (4 bloques con íconos) */}
+        <section className="py-14 bg-slate-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {TRUST_BLOCKS.map((block) => {
+                const Icon = block.icon;
+                return (
+                  <div
+                    key={block.title}
+                    className="bg-white border border-slate-200 rounded-xl p-6 flex items-start gap-4 shadow-xs"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-blue-950 mb-1">
+                        {block.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {block.description}
+                      </p>
+                      {'href' in block && block.href && (
+                        <Link
+                          href={block.href}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700 mt-2 transition-colors"
+                        >
+                          {block.linkLabel}
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </main>
 
       <Footer />
+
+      {/* Modal de Ficha Técnica para productos destacados */}
+      <ProductModal
+        key={selectedProduct?.id ?? 'closed'}
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+      />
     </div>
   );
 }

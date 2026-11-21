@@ -3,78 +3,161 @@
 import React, { useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { MapPin, Phone, Send, Facebook, Instagram } from 'lucide-react';
+import {
+  MapPin,
+  Phone,
+  Send,
+  MessageCircle,
+  ExternalLink,
+  Clock,
+  Mail,
+} from 'lucide-react';
+import {
+  STORE_LOCATIONS,
+  CONTACT_PHONES,
+  CONTACT_EMAIL,
+  BUSINESS_HOURS,
+  getWhatsAppUrl,
+} from '@/lib/contact';
 
 export default function ContactoPage() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const whatsappNumber = '51930633732';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // En una aplicación real, esto enviaría los datos a una API
     alert('Mensaje enviado. Nos pondremos en contacto pronto.');
     setFormData({ name: '', email: '', message: '' });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-100 to-blue-50 font-sans text-blue-950 flex flex-col">
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col">
       <Header />
-      
-      <main className="flex-grow py-16 md:py-24">
+
+      <main className="flex-grow py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h1 className="text-4xl md:text-5xl font-extrabold text-blue-950 mb-4 tracking-tight">Contáctanos</h1>
-            <div className="w-24 h-1.5 bg-orange-600 mx-auto rounded-full mb-6"></div>
-            <p className="text-lg text-blue-900">
-              Estamos aquí para ayudarte. Envíanos tus consultas o visítanos en nuestra tienda.
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-orange-600 mb-2">
+              Atención Comercial y Soporte
+            </p>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-blue-950 mb-3 tracking-tight">
+              Contáctanos
+            </h1>
+            <p className="text-base text-slate-600">
+              Visítanos en cualquiera de nuestras 2 sedes en Cercado de Lima o comunícate directamente con nuestros asesores por WhatsApp.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-0 bg-white/80 backdrop-blur-md rounded-3xl shadow-xl overflow-hidden border border-blue-950/10">
-            
-            {/* Left Column: Form */}
-            <div className="p-8 md:p-12 lg:p-16">
-              <h2 className="text-2xl font-bold text-blue-950 mb-6">Envíanos un Mensaje</h2>
-              <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Tarjetas de las 2 Sedes */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            {STORE_LOCATIONS.map((store) => (
+              <div
+                key={store.id}
+                className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-xl bg-orange-50 border border-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-extrabold text-blue-950">
+                      {store.name}
+                    </h2>
+                    <p className="text-sm text-slate-700 mt-1 leading-relaxed">
+                      {store.address}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1.5 inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-orange-500" />
+                      {BUSINESS_HOURS}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-slate-500">
+                    Recojo y demostración de equipos
+                  </span>
+                  <a
+                    href={store.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition-colors shrink-0"
+                  >
+                    Abrir en Google Maps
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-200">
+            {/* Columna izquierda: Formulario */}
+            <div className="lg:col-span-7 p-6 sm:p-10">
+              <h2 className="text-2xl font-extrabold text-blue-950 mb-2">
+                Envíanos un Mensaje
+              </h2>
+              <p className="text-sm text-slate-600 mb-6">
+                Déjanos tu consulta técnica o requerimiento para proyectos y te responderemos a la brevedad.
+              </p>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-blue-900 mb-2">Nombre completo</label>
-                  <input 
-                    type="text" 
-                    id="name" 
+                  <label
+                    htmlFor="name"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Nombre completo o Empresa
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
                     required
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="w-full px-4 py-3 rounded-xl border border-blue-950/20 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors bg-white/50 focus:bg-white text-blue-950"
-                    placeholder="Ej. Juan Pérez"
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500/25 focus:border-blue-950 transition-colors bg-slate-50 focus:bg-white text-slate-900"
+                    placeholder="Ej. Juan Pérez / Constructora S.A.C."
                   />
                 </div>
+
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-blue-900 mb-2">Correo electrónico</label>
-                  <input 
-                    type="email" 
-                    id="email" 
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Correo electrónico
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
                     required
                     value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    className="w-full px-4 py-3 rounded-xl border border-blue-950/20 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors bg-white/50 focus:bg-white text-blue-950"
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500/25 focus:border-blue-950 transition-colors bg-slate-50 focus:bg-white text-slate-900"
                     placeholder="ejemplo@correo.com"
                   />
                 </div>
+
                 <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-blue-900 mb-2">Mensaje</label>
-                  <textarea 
-                    id="message" 
+                  <label
+                    htmlFor="message"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Mensaje
+                  </label>
+                  <textarea
+                    id="message"
                     rows={5}
                     required
                     value={formData.message}
-                    onChange={(e) => setFormData({...formData, message: e.target.value})}
-                    className="w-full px-4 py-3 rounded-xl border border-blue-950/20 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors bg-white/50 focus:bg-white resize-none text-blue-950"
-                    placeholder="¿En qué podemos ayudarte?"
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500/25 focus:border-blue-950 transition-colors bg-slate-50 focus:bg-white resize-none text-slate-900"
+                    placeholder="Indícanos qué equipos o cantidades necesitas..."
                   ></textarea>
                 </div>
-                <button 
+
+                <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all shadow-lg shadow-orange-600/30 hover:shadow-orange-600/40 hover:-translate-y-0.5"
+                  className="w-full flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white py-3.5 px-6 rounded-xl font-bold text-base transition-all shadow-md cursor-pointer"
                 >
                   <Send className="w-5 h-5" />
                   Enviar Mensaje
@@ -82,65 +165,82 @@ export default function ContactoPage() {
               </form>
             </div>
 
-            {/* Right Column: Info */}
-            <div className="bg-blue-950 p-8 md:p-12 lg:p-16 text-white flex flex-col justify-between relative overflow-hidden">
-              {/* Decorative background elements */}
-              <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-orange-600 rounded-full opacity-20 blur-3xl"></div>
-              <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-sky-500 rounded-full opacity-10 blur-3xl"></div>
+            {/* Columna derecha: Canales directos (2 WhatsApp + Teléfonos + Correo) */}
+            <div className="lg:col-span-5 bg-slate-950 p-6 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+              <div className="relative z-10 space-y-6">
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-widest text-orange-400 mb-1">
+                    Atención Inmediata
+                  </p>
+                  <h2 className="text-2xl font-extrabold text-white">
+                    Canales Directos
+                  </h2>
+                </div>
 
-              <div className="relative z-10">
-                <h2 className="text-2xl font-bold text-white mb-8">Información Directa</h2>
-                
-                <div className="space-y-8">
-                  <div className="flex items-start gap-4">
-                    <div className="bg-white/10 p-3 rounded-xl text-orange-400 shrink-0">
-                      <MapPin className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h4 className="text-lg font-bold text-white mb-1">Dirección</h4>
-                      <p className="text-blue-100 leading-relaxed">
-                        Av. Argentina 344, Tiendas K-13 y E-55<br />
-                        C.C. El PROGRESO II, Cercado de Lima<br />
-                        <span className="text-blue-300 text-sm italic">(Referencia: Polvos Azules - Electrónicos Paruro / Las Malvinas)</span>
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-4">
-                    <div className="bg-white/10 p-3 rounded-xl text-sky-400 shrink-0">
-                      <Phone className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h4 className="text-lg font-bold text-white mb-1">Teléfono / WhatsApp</h4>
-                      <a 
-                        href={`https://wa.me/51930623332`}
+                {/* Los 2 WhatsApp / Teléfonos */}
+                <div className="space-y-3">
+                  {CONTACT_PHONES.map((phone) => (
+                    <div
+                      key={phone.id}
+                      className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-semibold text-slate-400">
+                            {phone.label}
+                          </p>
+                          <a
+                            href={phone.telHref}
+                            className="text-lg font-extrabold text-white hover:text-orange-400 transition-colors"
+                          >
+                            {phone.displayWithCode}
+                          </a>
+                        </div>
+                        <a
+                          href={phone.telHref}
+                          className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-orange-400 transition-colors"
+                          aria-label={`Llamar a ${phone.displayWithCode}`}
+                        >
+                          <Phone className="w-4 h-4" />
+                        </a>
+                      </div>
+
+                      <a
+                        href={getWhatsAppUrl(
+                          phone.waNumber,
+                          'Hola Importaciones Vilca S.A.C., deseo hacer una consulta comercial.'
+                        )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-100 hover:text-white text-lg transition-colors inline-block"
+                        className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-bold py-2.5 px-4 rounded-lg transition-colors"
                       >
-                        +51 930623332
+                        <MessageCircle className="w-4 h-4" />
+                        Escribir por WhatsApp
                       </a>
                     </div>
+                  ))}
+                </div>
+
+                {/* Correo y horario */}
+                <div className="pt-4 border-t border-white/10 space-y-3 text-sm">
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-orange-400 shrink-0" />
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="text-slate-200 hover:text-white transition-colors"
+                    >
+                      {CONTACT_EMAIL}
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Clock className="w-4 h-4 text-orange-400 shrink-0" />
+                    <span className="text-slate-300">{BUSINESS_HOURS}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="relative z-10 mt-12 pt-8 border-t border-white/10">
-                <h4 className="text-lg font-bold text-white mb-6">Síguenos</h4>
-                <div className="flex gap-4">
-                  <a href="#" className="w-12 h-12 rounded-full bg-white/10 hover:bg-orange-600 flex items-center justify-center text-white transition-all hover:scale-110 hover:shadow-lg hover:shadow-orange-600/30" aria-label="Facebook">
-                    <Facebook className="w-5 h-5" />
-                  </a>
-                  <a href="#" className="w-12 h-12 rounded-full bg-white/10 hover:bg-orange-600 flex items-center justify-center text-white transition-all hover:scale-110 hover:shadow-lg hover:shadow-orange-600/30" aria-label="Instagram">
-                    <Instagram className="w-5 h-5" />
-                  </a>
-                  <a href="#" className="w-12 h-12 rounded-full bg-white/10 hover:bg-orange-600 flex items-center justify-center text-white transition-all hover:scale-110 hover:shadow-lg hover:shadow-orange-600/30" aria-label="TikTok">
-                    {/* Custom TikTok SVG */}
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-                    </svg>
-                  </a>
-                </div>
+              <div className="relative z-10 mt-8 pt-6 border-t border-white/10 text-xs text-slate-400">
+                Envíos diarios a todo Lima Metropolitana y provincias mediante agencias de confianza.
               </div>
             </div>
           </div>
