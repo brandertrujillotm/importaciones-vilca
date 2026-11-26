@@ -14,7 +14,11 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useQuote, parseProductPrice, formatPEN } from '@/context/QuoteContext';
-import { PRIMARY_PHONE, SECONDARY_PHONE, getWhatsAppUrl } from '@/lib/contact';
+import {
+  PRIMARY_PHONE,
+  ADDITIONAL_PHONES,
+  getWhatsAppUrl,
+} from '@/lib/contact';
 
 export default function QuoteDrawer() {
   const {
@@ -98,7 +102,6 @@ export default function QuoteDrawer() {
   ]);
 
   const primaryWhatsappUrl = getWhatsAppUrl(PRIMARY_PHONE.waNumber, whatsappMessage);
-  const secondaryWhatsappUrl = getWhatsAppUrl(SECONDARY_PHONE.waNumber, whatsappMessage);
 
   if (!isOpen) return null;
 
@@ -334,17 +337,22 @@ export default function QuoteDrawer() {
                   <MessageCircle className="w-5 h-5" />
                   Solicitar Cotización por WhatsApp
                 </a>
-                <a
-                  href={secondaryWhatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-950 py-1 transition-colors"
-                >
-                  <span>O enviar a nuestro segundo asesor:</span>
-                  <span className="font-bold text-[#15803d] underline underline-offset-2">
-                    {SECONDARY_PHONE.displayWithCode}
-                  </span>
-                </a>
+                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-600 py-1">
+                  <span>O enviar a otro asesor:</span>
+                  {ADDITIONAL_PHONES.map((phone, idx) => (
+                    <React.Fragment key={phone.id}>
+                      {idx > 0 && <span className="text-slate-300">·</span>}
+                      <a
+                        href={getWhatsAppUrl(phone.waNumber, whatsappMessage)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#15803d] hover:text-blue-950 underline underline-offset-2 transition-colors"
+                      >
+                        {phone.display}
+                      </a>
+                    </React.Fragment>
+                  ))}
+                </div>
               </div>
             </div>
           </>

@@ -10,7 +10,7 @@ export interface StoreLocation {
 }
 
 export interface ContactPhone {
-  id: 'primary' | 'secondary';
+  id: 'primary' | 'secondary' | 'tertiary';
   label: string;
   display: string;
   displayWithCode: string;
@@ -63,10 +63,28 @@ export const SECONDARY_PHONE: ContactPhone = {
   telHref: 'tel:+51987675025',
 };
 
+export const TERTIARY_PHONE: ContactPhone = {
+  id: 'tertiary',
+  label: 'Asesor de Ventas',
+  display: '930 633 732',
+  displayWithCode: '+51 930 633 732',
+  waNumber: '51930633732',
+  telHref: 'tel:+51930633732',
+};
+
 export const CONTACT_PHONES: readonly ContactPhone[] = [
   PRIMARY_PHONE,
   SECONDARY_PHONE,
+  TERTIARY_PHONE,
 ] as const;
+
+export const ADDITIONAL_PHONES: readonly ContactPhone[] = [
+  SECONDARY_PHONE,
+  TERTIARY_PHONE,
+] as const;
+
+export const DEFAULT_WA_INFO_MESSAGE =
+  'Hola Importaciones Vilca, deseo información';
 
 export const CONTACT_EMAIL = 'ventas@importacionesvilca.com';
 export const BUSINESS_HOURS = 'Lun–Sáb: 9:00 AM – 7:00 PM';

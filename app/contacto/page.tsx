@@ -17,6 +17,7 @@ import {
   CONTACT_PHONES,
   CONTACT_EMAIL,
   BUSINESS_HOURS,
+  DEFAULT_WA_INFO_MESSAGE,
   getWhatsAppUrl,
 } from '@/lib/contact';
 
@@ -206,10 +207,7 @@ export default function ContactoPage() {
                       </div>
 
                       <a
-                        href={getWhatsAppUrl(
-                          phone.waNumber,
-                          'Hola Importaciones Vilca S.A.C., deseo hacer una consulta comercial.'
-                        )}
+                        href={getWhatsAppUrl(phone.waNumber, DEFAULT_WA_INFO_MESSAGE)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-bold py-2.5 px-4 rounded-lg transition-colors"

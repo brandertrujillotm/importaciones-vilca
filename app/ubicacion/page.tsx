@@ -16,6 +16,7 @@ import {
   CONTACT_PHONES,
   CONTACT_EMAIL,
   BUSINESS_HOURS,
+  DEFAULT_WA_INFO_MESSAGE,
   getWhatsAppUrl,
 } from '@/lib/contact';
 
@@ -115,9 +116,9 @@ export default function UbicacionPage() {
           </div>
 
           {/* Bloque de Horario y Atención Directa por WhatsApp */}
-          <section className="bg-slate-950 text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-sm">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-5 space-y-3">
+          <section className="bg-slate-950 text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-sm space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+              <div className="space-y-2 max-w-2xl">
                 <p className="text-xs font-extrabold uppercase tracking-widest text-orange-400">
                   Atención y Horarios
                 </p>
@@ -127,67 +128,64 @@ export default function UbicacionPage() {
                 <p className="text-sm text-slate-300 leading-relaxed">
                   Confirma disponibilidad de stock antes de acercarte a cualquiera de nuestras sedes escribiendo a nuestros asesores.
                 </p>
-                <div className="pt-2 space-y-2 text-sm text-slate-200">
-                  <p className="inline-flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-orange-400 shrink-0" />
-                    <span>
-                      <strong>Horario:</strong> {BUSINESS_HOURS}
-                    </span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-orange-400 shrink-0" />
-                    <a
-                      href={`mailto:${CONTACT_EMAIL}`}
-                      className="hover:text-orange-400 transition-colors"
-                    >
-                      {CONTACT_EMAIL}
-                    </a>
-                  </p>
-                </div>
               </div>
-
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {CONTACT_PHONES.map((phone) => (
-                  <div
-                    key={phone.id}
-                    className="rounded-xl bg-white/5 border border-white/10 p-5 flex flex-col justify-between gap-4"
+              <div className="space-y-1.5 text-sm text-slate-200 shrink-0">
+                <p className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-orange-400 shrink-0" />
+                  <span>
+                    <strong>Horario:</strong> {BUSINESS_HOURS}
+                  </span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-orange-400 shrink-0" />
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="hover:text-orange-400 transition-colors"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-semibold text-slate-400">
-                          {phone.label}
-                        </p>
-                        <a
-                          href={phone.telHref}
-                          className="text-lg font-extrabold text-white hover:text-orange-400 transition-colors"
-                        >
-                          {phone.displayWithCode}
-                        </a>
-                      </div>
+                    {CONTACT_EMAIL}
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {CONTACT_PHONES.map((phone) => (
+                <div
+                  key={phone.id}
+                  className="rounded-xl bg-white/5 border border-white/10 p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-400">
+                        {phone.label}
+                      </p>
                       <a
                         href={phone.telHref}
-                        className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-orange-400 transition-colors"
-                        aria-label={`Llamar a ${phone.displayWithCode}`}
+                        className="text-lg font-extrabold text-white hover:text-orange-400 transition-colors"
                       >
-                        <Phone className="w-4 h-4" />
+                        {phone.displayWithCode}
                       </a>
                     </div>
-
                     <a
-                      href={getWhatsAppUrl(
-                        phone.waNumber,
-                        'Hola Importaciones Vilca S.A.C., deseo consultar stock para recojo en tienda.'
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-bold py-2.5 px-4 rounded-xl transition-colors"
+                      href={phone.telHref}
+                      className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-orange-400 transition-colors"
+                      aria-label={`Llamar a ${phone.displayWithCode}`}
                     >
-                      <MessageCircle className="w-4 h-4" />
-                      WhatsApp {phone.display}
+                      <Phone className="w-4 h-4" />
                     </a>
                   </div>
-                ))}
-              </div>
+
+                  <a
+                    href={getWhatsAppUrl(phone.waNumber, DEFAULT_WA_INFO_MESSAGE)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-bold py-2.5 px-4 rounded-xl transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    WhatsApp {phone.display}
+                  </a>
+                </div>
+              ))}
             </div>
           </section>
         </div>

@@ -154,23 +154,33 @@ export default function LandingPage() {
           id="inicio"
           className="relative bg-[#07112E] text-white overflow-hidden border-b border-slate-800"
         >
-          {/* Imagen real de la tienda difuminada */}
+          {/* Imagen real de la tienda nítida */}
           <Image
             src="/tienda-portada.png"
             alt="Tienda Importaciones Vilca S.A.C."
             fill
             priority
             sizes="100vw"
-            className="absolute inset-0 w-full h-full object-cover object-center blur-[2px] scale-105"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
 
-          {/* Capa de contraste degradada azul marino institucional */}
+          {/* Capa de contraste degradada azul marino institucional (escritorio: horizontal abierta a la derecha) */}
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="hidden md:block absolute inset-0 pointer-events-none"
             aria-hidden="true"
             style={{
               background:
-                'linear-gradient(90deg, rgba(7, 17, 46, 0.90) 0%, rgba(11, 25, 66, 0.80) 52%, rgba(11, 25, 66, 0.65) 100%)',
+                'linear-gradient(90deg, rgba(7, 17, 46, 0.85) 0%, rgba(11, 25, 66, 0.55) 48%, rgba(11, 25, 66, 0.22) 100%)',
+            }}
+          />
+
+          {/* Capa de contraste vertical suave para lectura en móviles */}
+          <div
+            className="md:hidden absolute inset-0 pointer-events-none"
+            aria-hidden="true"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(7, 17, 46, 0.82) 0%, rgba(11, 25, 66, 0.68) 55%, rgba(11, 25, 66, 0.45) 100%)',
             }}
           />
 
@@ -193,12 +203,12 @@ export default function LandingPage() {
                   <span>Importadores Directos · Mayorista y Minorista</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] mb-5 drop-shadow-sm">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] mb-5 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                   Intercomunicadores, Videoporteros, Cercos Eléctricos y{' '}
                   <span className="text-orange-500">Alarmas</span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-200 leading-relaxed mb-8 max-w-2xl drop-shadow-sm">
+                <p className="text-base sm:text-lg text-slate-100 leading-relaxed mb-8 max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                   Abastecemos proyectos residenciales, edificios, constructoras e instaladores en todo el Perú con stock permanente de{' '}
                   <strong className="text-white">BELCOM, KOCOM, HAGROY y LINSEG</strong>.
                 </p>
@@ -230,7 +240,7 @@ export default function LandingPage() {
               <div className="lg:col-span-5">
                 <div
                   className="backdrop-blur-md border border-white/15 shadow-2xl rounded-2xl p-6 sm:p-7 space-y-5"
-                  style={{ backgroundColor: 'rgba(7, 17, 46, 0.78)' }}
+                  style={{ backgroundColor: 'rgba(7, 17, 46, 0.72)' }}
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>

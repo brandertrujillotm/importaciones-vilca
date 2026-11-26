@@ -20,6 +20,7 @@ import {
   CONTACT_PHONES,
   CONTACT_EMAIL,
   BUSINESS_HOURS,
+  DEFAULT_WA_INFO_MESSAGE,
   getWhatsAppUrl,
 } from '@/lib/contact';
 
@@ -108,7 +109,7 @@ export default function Footer() {
                       <span>{phone.displayWithCode}</span>
                     </a>
                     <a
-                      href={getWhatsAppUrl(phone.waNumber)}
+                      href={getWhatsAppUrl(phone.waNumber, DEFAULT_WA_INFO_MESSAGE)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-[#25D366] hover:text-[#4ade80] transition-colors shrink-0"
@@ -283,10 +284,7 @@ export default function Footer() {
               {CONTACT_PHONES.map((phone) => (
                 <a
                   key={phone.id}
-                  href={getWhatsAppUrl(
-                    phone.waNumber,
-                    'Hola Importaciones Vilca S.A.C., deseo consultar por equipos de seguridad electrónica.'
-                  )}
+                  href={getWhatsAppUrl(phone.waNumber, DEFAULT_WA_INFO_MESSAGE)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setWaMenuOpen(false)}

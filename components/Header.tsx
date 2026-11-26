@@ -80,7 +80,7 @@ export default function Header() {
               <Clock className="w-3.5 h-3.5 text-orange-500 shrink-0" />
               {BUSINESS_HOURS}
             </span>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               {CONTACT_PHONES.map((phone, index) => (
                 <React.Fragment key={phone.id}>
                   {index > 0 && (
