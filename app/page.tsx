@@ -152,18 +152,40 @@ export default function LandingPage() {
         {/* 1. Hero Principal Corporativo */}
         <section
           id="inicio"
-          className="relative bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white overflow-hidden border-b border-slate-800"
+          className="relative bg-[#07112E] text-white overflow-hidden border-b border-slate-800"
         >
+          {/* Imagen real de la tienda difuminada */}
+          <Image
+            src="/tienda-portada.png"
+            alt="Tienda Importaciones Vilca S.A.C."
+            fill
+            priority
+            sizes="100vw"
+            className="absolute inset-0 w-full h-full object-cover object-center blur-[2px] scale-105"
+          />
+
+          {/* Capa de contraste degradada azul marino institucional */}
           <div
-            className="absolute inset-0 opacity-[0.07] pointer-events-none"
+            className="absolute inset-0 pointer-events-none"
+            aria-hidden="true"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(7, 17, 46, 0.90) 0%, rgba(11, 25, 66, 0.80) 52%, rgba(11, 25, 66, 0.65) 100%)',
+            }}
+          />
+
+          {/* Patrón sutil de puntos tecnológicos */}
+          <div
+            className="absolute inset-0 opacity-25 pointer-events-none"
+            aria-hidden="true"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)',
+                'radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.3) 1px, transparent 0)',
               backgroundSize: '28px 28px',
             }}
           />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-7">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-600/15 border border-orange-500/40 text-orange-400 font-semibold text-xs uppercase tracking-wider mb-5">
@@ -171,12 +193,12 @@ export default function LandingPage() {
                   <span>Importadores Directos · Mayorista y Minorista</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] mb-5">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] mb-5 drop-shadow-sm">
                   Intercomunicadores, Videoporteros, Cercos Eléctricos y{' '}
                   <span className="text-orange-500">Alarmas</span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-2xl">
+                <p className="text-base sm:text-lg text-slate-200 leading-relaxed mb-8 max-w-2xl drop-shadow-sm">
                   Abastecemos proyectos residenciales, edificios, constructoras e instaladores en todo el Perú con stock permanente de{' '}
                   <strong className="text-white">BELCOM, KOCOM, HAGROY y LINSEG</strong>.
                 </p>
@@ -196,7 +218,7 @@ export default function LandingPage() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/20 px-6 py-3.5 rounded-xl font-bold text-base transition-colors"
+                    className="inline-flex items-center justify-center gap-2 bg-[#07112E]/80 hover:bg-[#07112E] backdrop-blur-sm text-white border border-white/30 px-6 py-3.5 rounded-xl font-bold text-base transition-colors shadow-lg"
                   >
                     <MessageCircle className="w-5 h-5 text-[#25D366]" />
                     Cotizar por WhatsApp
@@ -206,7 +228,10 @@ export default function LandingPage() {
 
               {/* Panel técnico lateral */}
               <div className="lg:col-span-5">
-                <div className="bg-white/5 backdrop-blur-sm border border-white/15 rounded-2xl p-6 sm:p-7 space-y-5">
+                <div
+                  className="backdrop-blur-md border border-white/15 shadow-2xl rounded-2xl p-6 sm:p-7 space-y-5"
+                  style={{ backgroundColor: 'rgba(7, 17, 46, 0.78)' }}
+                >
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-orange-400">

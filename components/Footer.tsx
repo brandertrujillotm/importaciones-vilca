@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
-  ShieldCheck,
   MessageCircle,
   MapPin,
   Phone,
@@ -62,18 +62,22 @@ export default function Footer() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {/* Columna 1: Datos de tienda (2 sedes + 2 teléfonos) */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-orange-600/15 border border-orange-500/30 flex items-center justify-center text-orange-500 shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-white font-black text-lg leading-tight tracking-tight">
-                    Importaciones <span className="text-orange-500">VILCA S.A.C.</span>
-                  </p>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                    Seguridad Electrónica Mayorista
-                  </p>
-                </div>
+              <div className="space-y-2">
+                <Link
+                  href="/"
+                  className="inline-flex items-center bg-white rounded-xl px-3.5 py-2 shadow-sm hover:opacity-95 transition-opacity"
+                >
+                  <Image
+                    src="/logo-icon.png"
+                    alt="Importaciones Vilca S.A.C."
+                    width={1654}
+                    height={632}
+                    className="h-10 sm:h-11 w-auto object-contain"
+                  />
+                </Link>
+                <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                  Seguridad Electrónica Mayorista
+                </p>
               </div>
 
               <ul className="space-y-3 text-sm">

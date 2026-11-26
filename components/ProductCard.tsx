@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { ClipboardPlus, Check, Eye, FileText } from 'lucide-react';
+import { ClipboardPlus, Check, Eye, FileText, ShieldCheck } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useQuote, parseProductPrice } from '@/context/QuoteContext';
+import { formatProductName, splitPriceDisplay } from '@/lib/formatProductName';
 import ProductModal from '@/components/ProductModal';
 
 interface ProductCardProps {
@@ -20,6 +21,7 @@ export default function ProductCard({ product, onViewDetails }: ProductCardProps
   const existingItem = items.find((item) => item.product.id === product.id);
   const inQuoteQty = existingItem?.quantity ?? 0;
   const numericPrice = parseProductPrice(product.price);
+  const priceParts = numericPrice !== null ? splitPriceDisplay(product.price) : null;
 
   const handleAdd = () => {
     addItem(product, 1);
@@ -47,9 +49,10 @@ export default function ProductCard({ product, onViewDetails }: ProductCardProps
           className="relative aspect-square w-full bg-gradient-to-b from-[#F8FAFC] to-[#E2E8F0]/80 border-b border-slate-100 overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1B2A6B]"
           aria-label={`Ver ficha técnica de ${product.name}`}
         >
-          {/* Etiqueta discreta de la tienda */}
-          <span className="absolute top-3 left-3 z-10 inline-block bg-white/90 backdrop-blur-sm text-[#1B2A6B] text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full shadow-xs border border-slate-200/80">
-            Importaciones Vilca
+          {/* Sello destacado de la tienda */}
+          <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 bg-[#1B2A6B] text-white text-[11px] font-bold tracking-wide px-2.5 py-1 rounded-full shadow-md border border-[#1B2A6B] max-w-[64%]">
+            <ShieldCheck className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+            <span className="truncate">Importaciones Vilca</span>
           </span>
 
           {/* Etiqueta discreta Ficha PDF */}
@@ -74,35 +77,48 @@ export default function ProductCard({ product, onViewDetails }: ProductCardProps
         </button>
 
         {/* Zona inferior: Contenido en fondo blanco */}
-        <div className="bg-white p-4 sm:p-5 flex flex-col flex-1 text-center">
+        <div className="bg-white border-t border-slate-100 p-4 sm:p-5 flex flex-col flex-1 text-center">
           {/* Marca del equipo */}
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 truncate mb-1">
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 truncate mb-1.5">
             {product.brand}
           </p>
 
-          {/* Nombre del producto */}
-          <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] leading-snug line-clamp-2 min-h-[2.5rem] mb-2.5">
+          {/* Nombre del producto con código de modelo resaltado */}
+          <h3 className="text-base sm:text-[17px] font-black text-[#0F172A] leading-snug tracking-tight min-h-[3rem] mb-3 group-hover:text-[#1B2A6B] transition-colors flex items-center justify-center">
             <button
               type="button"
               onClick={handleOpenModal}
-              className="text-center hover:text-[#1B2A6B] hover:underline underline-offset-2 transition-colors cursor-pointer"
+              className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center cursor-pointer focus:outline-none"
             >
-              {product.name}
+              {formatProductName(product.name, { size: 'card' })}
             </button>
           </h3>
 
           {/* Precio destacado */}
           <div className="mb-4 flex items-center justify-center">
             {numericPrice !== null ? (
-              <div className="inline-flex items-baseline gap-1.5">
-                <span className="text-lg font-bold text-[#1B2A6B] tracking-tight">
-                  {product.price}
+              <div className="inline-flex items-baseline gap-1">
+                {priceParts ? (
+                  <>
+                    <span className="text-sm font-bold text-slate-500">
+                      {priceParts.symbol}
+                    </span>
+                    <span className="text-xl font-black text-[#1B2A6B] tracking-tight">
+                      {priceParts.amount}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-xl font-black text-[#1B2A6B] tracking-tight">
+                    {product.price}
+                  </span>
+                )}
+                <span className="text-[11px] font-medium text-slate-400 ml-0.5">
+                  Ref.
                 </span>
-                <span className="text-[11px] font-medium text-slate-400">Ref.</span>
               </div>
             ) : (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                Precio: Consultar
+              <span className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                Consultar precio
               </span>
             )}
           </div>

@@ -1187,7 +1187,7 @@ export const products: Product[] = [
   {
     id: 77,
     name: 'Video Portero LCD 7″ PE-Wifi',
-    price: 'S/ 990',
+    price: 'Consultar',
     brand: 'BELCOM',
     category: 'Linea Casa-Video',
     image: '/productos/uniform/77-video-portero-lcd-7-pe-wifi.webp',
@@ -1203,7 +1203,7 @@ export const products: Product[] = [
   {
     id: 78,
     name: 'Transformador-18v',
-    price: 'S/ 40',
+    price: 'S/ 35',
     brand: 'BELCOM',
     category: 'Accesorios',
     image: '/productos/uniform/78-transformador-18v.webp',
@@ -1216,7 +1216,7 @@ export const products: Product[] = [
   {
     id: 79,
     name: 'Monitor LCD 7″ PE-1203 WIFI',
-    price: 'S/ 950',
+    price: 'Consultar',
     brand: 'BELCOM',
     category: 'Linea Edificio-Video',
     image: '/productos/uniform/79-monitor-lcd-7-pe-1203-wifi.webp',

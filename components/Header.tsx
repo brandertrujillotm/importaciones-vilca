@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
@@ -13,7 +14,6 @@ import {
   Menu,
   X,
   MessageCircle,
-  ShieldCheck,
 } from 'lucide-react';
 import { useQuote } from '@/context/QuoteContext';
 import {
@@ -109,19 +109,16 @@ export default function Header() {
       <header className="bg-white border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
           <div className="flex items-center justify-between gap-4 lg:gap-8">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-              <div className="w-10 h-10 rounded-xl bg-blue-950 text-orange-500 flex items-center justify-center shadow-sm group-hover:bg-blue-900 transition-colors">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Importaciones
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-blue-950 tracking-tight">
-                  VILCA <span className="text-orange-600">S.A.C.</span>
-                </span>
-              </div>
+            {/* Logo oficial */}
+            <Link href="/" className="flex items-center shrink-0 group">
+              <Image
+                src="/logo-icon.png"
+                alt="Importaciones Vilca S.A.C."
+                width={1654}
+                height={632}
+                priority
+                className="h-11 sm:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              />
             </Link>
 
             {/* Desktop Search Bar */}
